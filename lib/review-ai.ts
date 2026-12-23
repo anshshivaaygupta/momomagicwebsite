@@ -77,16 +77,15 @@ async function ensureReviewTable() {
   }
 }
 
-async function getRecentReviews(limit = 22): Promise<string[]> {
+async function getRecentReviews(language: ReviewLanguage, limit = 22): Promise<string[]> {
   try {
     await ensureReviewTable();
     const rows = await query<{ review_text: string }>(
-      `SELECT review_text FROM generated_reviews ORDER BY id DESC LIMIT ?`,
-      [limit]
+      `SELECT review_text FROM generated_reviews WHERE language = ? ORDER BY id DESC LIMIT ?`,
+      [language, limit]
     );
     const dbTexts = rows.map((r) => r.review_text).filter(Boolean);
-    const merged = [...dbTexts, ...recentMemoryReviews];
-    return Array.from(new Set(merged)).slice(0, limit);
+    return Array.from(new Set(dbTexts)).slice(0, limit);
   } catch {
     return recentMemoryReviews.slice(0, limit);
   }
@@ -133,15 +132,15 @@ function buildPrompts(opts: {
 }) {
   const persona = STYLE_PERSONAS[Math.floor(Math.random() * STYLE_PERSONAS.length)];
   const avoidSnippets = opts.recent
-    .slice(0, 12)
+    .slice(0, 10)
     .map((t, i) => `${i + 1}. "${t.slice(0, 75)}"`)
     .join('\n');
 
   const langRule =
     opts.language === 'hindi'
-      ? 'Write strictly in natural everyday Devanagari Hindi (1–2 short sentences). No English words except dish names if needed.'
+      ? 'Write strictly in natural everyday Devanagari Hindi (1–2 short sentences). Avoid English sentences.'
       : opts.language === 'english'
-        ? 'Write strictly in simple, natural Indian English (1–2 short sentences). Do not sound formal or corporate.'
+        ? 'Write strictly in plain, natural Indian English (1–2 short sentences). NEVER use Hindi/Hinglish words like aur, hai, tha, kaafi, ekdum, bahut, mast, badiya, yaha, mein, sath.'
         : 'Write strictly in casual, authentic Hinglish (Roman Hindi + light English, 1–2 short sentences).';
 
   const systemPrompt = [
@@ -294,7 +293,7 @@ export async function generateFreshReview(input: {
   const validDishes = ACTIVE_DISH_OPTIONS.filter((d) => input.dishIds.includes(d.id)).map((d) => d.label);
   const dishes = validDishes.length ? validDishes.slice(0, 4) : ['Kurkure Paneer'];
   const validHighlights = HIGHLIGHT_OPTIONS.filter((h) => input.highlightIds.includes(h.id)).map((h) => h.label);
-  const recent = await getRecentReviews(24);
+  const recent = await getRecentReviews(input.language, 24);
 
   const primaryPref = (process.env.REVIEW_AI_PRIMARY || 'gemini').toLowerCase().trim();
   const geminiPrimary = process.env.GEMINI_PRIMARY_MODEL?.trim() || 'gemini-3.1-flash-lite';
