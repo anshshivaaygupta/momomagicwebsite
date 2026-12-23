@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ACTIVE_DISH_OPTIONS,
   HIGHLIGHT_OPTIONS,
@@ -10,7 +9,6 @@ import {
   type ReviewLanguage,
 } from '@/lib/review-config';
 import { BUSINESS, whatsappUrl } from '@/lib/business';
-import { SOCIAL } from '@/lib/social';
 
 export default function ReviewExperience() {
   const [selectedDishes, setSelectedDishes] = useState<string[]>(['kurkure-paneer']);
@@ -48,9 +46,7 @@ export default function ReviewExperience() {
           body: JSON.stringify({ dishes, highlights, language: lang }),
           signal: controller.signal,
         });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (typeof data?.review === 'string' && data.review.trim()) {
           setReviewText(data.review.trim());
@@ -62,9 +58,9 @@ export default function ReviewExperience() {
         if ((err as { name?: string })?.name === 'AbortError') return;
         setReviewText(
           lang === 'hindi'
-            ? 'यहाँ के मोमोज़ बहुत ताज़ा और गरमा-गरम मिले, तीखी चटनी के साथ स्वाद लाजवाब लगा।'
+            ? 'यहाँ के मोमोज़ ताज़ा और गरमा-गरम मिले, तीखी चटनी के साथ स्वाद बहुत अच्छा लगा।'
             : lang === 'english'
-              ? 'Hot, fresh momos with really tasty spicy chutney. Quick service near Post Office in Naya Bazar.'
+              ? 'Fresh, hot momos with great spicy chutney. Quick service near Post Office in Naya Bazar.'
               : 'Momo Magic ke momos ekdum fresh aur tasty mile, red chutney ke sath maza aa gaya. Service bhi fast thi.'
         );
       } finally {
@@ -76,7 +72,6 @@ export default function ReviewExperience() {
     []
   );
 
-  // Auto-generate a fresh draft immediately on load so customer has zero waiting friction.
   useEffect(() => {
     if (initialDoneRef.current) return;
     initialDoneRef.current = true;
@@ -85,12 +80,13 @@ export default function ReviewExperience() {
 
   function toggleDish(id: string) {
     setSelectedDishes((prev) => {
-      let next: string[];
-      if (prev.includes(id)) {
-        next = prev.length > 1 ? prev.filter((x) => x !== id) : prev;
-      } else {
-        next = prev.length >= 3 ? [...prev.slice(1), id] : [...prev, id];
-      }
+      const next = prev.includes(id)
+        ? prev.length > 1
+          ? prev.filter((x) => x !== id)
+          : prev
+        : prev.length >= 3
+          ? [...prev.slice(1), id]
+          : [...prev, id];
       fetchFreshReview(next, selectedHighlights, language);
       return next;
     });
@@ -120,7 +116,7 @@ export default function ReviewExperience() {
         return true;
       }
     } catch {
-      // Fall through to execCommand fallback
+      // Fallback below
     }
     try {
       const ta = document.createElement('textarea');
@@ -143,16 +139,15 @@ export default function ReviewExperience() {
     const text = reviewText.trim();
     if (!text) return;
 
-    // Open Google review directly in click gesture to avoid mobile popup blockers
     const ok = await copyTextSafe(text);
     if (ok) {
       setCopied(true);
       setStatus({
-        text: 'Copied! Google Reviews khul gaya — bas Paste karein, stars dein & Post karein.',
+        text: 'Copied. Google Reviews is open — paste your note, pick your stars, and post.',
       });
     } else {
       setStatus({
-        text: 'Auto-copy blocked hua — box se text copy karein aur neeche Google link kholein.',
+        text: 'Auto-copy was blocked by your browser. Copy the text above and open the direct Google link below.',
         isError: true,
       });
     }
@@ -164,361 +159,302 @@ export default function ReviewExperience() {
   }
 
   const issueHref = whatsappUrl('Momo Magic Feedback / Suggestion', {
-    Place: 'Naya Bazar, Near Post Office, Sherghati',
-    Message: 'Hi, I wanted to share feedback about my visit.',
+    Location: 'Naya Bazar, Near Post Office, Sherghati',
+    Note: 'Hi, I would like to share feedback about my visit.',
   });
+
+  // Use clean studio dish photos matching the site's editorial look
+  const studioImageFor = (id: string) =>
+    id === 'single-combo' || id === 'family-combo'
+      ? '/images/branding-2026/dish-combo-platter.webp'
+      : `/images/dishes/${id}.webp`;
 
   return (
     <>
-      <div className="mm26-wave-top" aria-hidden="true" />
-      <div className="mm26-gold-rule" aria-hidden="true" />
+      <div className="mm-wrap mm-page">
+        <div className="mm-section-head">
+          <div>
+            <p className="mm-eyebrow">NAYA BAZAR · SHERGHATI · 100% VEG</p>
+            <h1>
+              Share your <em>experience.</em>
+            </h1>
+            <p className="mm-lead">
+              Select the plates you tried to draft a fresh, editable review — then paste it on
+              Google Reviews in seconds.
+            </p>
+          </div>
+          <a
+            className="mm-text-link"
+            href={BUSINESS.maps}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View on Google Maps ↗
+          </a>
+        </div>
 
-      <div className="mm26-shell">
-        {/* Top Brand Bar */}
-        <motion.header
-          className="mm26-topbar"
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: 'easeOut' }}
-        >
-          <Link href="/" className="mm26-brand-lockup">
-            <span className="mm26-logo-badge">
-              <img src="/images/brand/logo.webp" alt="Momo Magic" />
-            </span>
-            <span className="mm26-brand-meta">
-              <strong>Momo Magic</strong>
-              <span>Naya Bazar • Sherghati</span>
-            </span>
-          </Link>
+        <div className="checkout-steps" aria-hidden="true">
+          <span>01 · Select dishes</span>
+          <span>02 · Review &amp; edit draft</span>
+          <span>03 · Copy &amp; post on Google</span>
+        </div>
 
-          <span className="mm26-veg-pill">
-            <span className="mm26-veg-box" aria-hidden="true">
-              <i />
-            </span>
-            100% PURE VEG
-          </span>
-        </motion.header>
-
-        {/* Hero Card synced with Selected Dish Cutout */}
-        <motion.section
-          className="mm26-hero-card"
-          initial={{ opacity: 0, y: 16, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div className="mm26-hero-ribbon" aria-hidden="true" />
-          <div className="mm26-hero-grid">
-            <div>
-              <span className="mm26-eyebrow">⚡ 10-Second Review</span>
-              <h1 className="mm26-hero-title">
-                Bite into
-                <span>Happiness!</span>
-              </h1>
-              <p className="mm26-hero-sub">
-                Jo momo khaya usko tap karein — fresh feedback note ready milega. Chahein to
-                apne words me edit bhi kar sakte hain.
-              </p>
+        <div className="checkout-layout">
+          {/* Left Panel: Selection Controls (native checkout-panel aesthetic) */}
+          <section className="checkout-panel mm-review-controls" aria-label="Review preferences">
+            <div className="mm-review-block">
+              <div className="mm-review-head">
+                <p className="mm-eyebrow">01 · WHAT YOU TRIED</p>
+                <span>Select up to 3</span>
+              </div>
+              <div className="mm-review-dish-grid" role="group" aria-label="Dishes tried">
+                {ACTIVE_DISH_OPTIONS.map((dish) => {
+                  const active = selectedDishes.includes(dish.id);
+                  return (
+                    <button
+                      key={dish.id}
+                      type="button"
+                      onClick={() => toggleDish(dish.id)}
+                      aria-pressed={active}
+                      className={`mm-review-dish ${active ? 'is-active' : ''}`}
+                    >
+                      <span className="mm-review-thumb">
+                        <img src={studioImageFor(dish.id)} alt="" loading="lazy" />
+                      </span>
+                      <span className="mm-review-dish-text">
+                        <strong>{dish.label}</strong>
+                        <small>{dish.priceText}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="mm26-plate-stage">
-              <div className="mm26-plate-halo" aria-hidden="true" />
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={featuredDish.id}
-                  src={featuredDish.image}
-                  alt={featuredDish.label}
-                  className="mm26-plate-img"
-                  initial={{ opacity: 0, scale: 0.86, rotate: -6 }}
-                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, rotate: 6 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </AnimatePresence>
-              <span className="mm26-plate-tag">
-                {featuredDish.label} • {featuredDish.priceText}
-              </span>
+            <div className="mm-review-block">
+              <div className="mm-review-head">
+                <p className="mm-eyebrow">02 · WHAT STOOD OUT</p>
+                <span>Optional</span>
+              </div>
+              <div className="mm-tabs" role="group" aria-label="Highlights">
+                {HIGHLIGHT_OPTIONS.map((tag) => {
+                  const active = selectedHighlights.includes(tag.id);
+                  return (
+                    <button
+                      key={tag.id}
+                      type="button"
+                      onClick={() => toggleHighlight(tag.id)}
+                      aria-pressed={active}
+                      className={active ? 'active' : ''}
+                    >
+                      {language === 'hindi' ? tag.hindi : tag.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </motion.section>
 
-        {/* Interactive Review Builder Card */}
-        <motion.main
-          className="mm26-card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {/* Step 1: Dishes */}
-          <div className="mm26-step-head">
-            <span className="mm26-step-title">
-              <i className="mm26-step-num">1</i>
-              Kya try kiya?
-            </span>
-            <span className="mm26-step-hint">Up to 3</span>
-          </div>
+            <div className="mm-review-block">
+              <div className="mm-review-head">
+                <p className="mm-eyebrow">03 · LANGUAGE</p>
+                <span>Switch tone</span>
+              </div>
+              <div className="mm-tabs" role="group" aria-label="Review language">
+                {(
+                  [
+                    ['hinglish', 'Hinglish'],
+                    ['english', 'English'],
+                    ['hindi', 'हिंदी'],
+                  ] as const
+                ).map(([code, label]) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => switchLanguage(code)}
+                    aria-pressed={language === code}
+                    className={language === code ? 'active' : ''}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
 
-          <div className="mm26-dish-grid" role="group" aria-label="Select dishes you tried">
-            {ACTIVE_DISH_OPTIONS.map((dish) => {
-              const selected = selectedDishes.includes(dish.id);
-              return (
-                <motion.button
-                  key={dish.id}
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => toggleDish(dish.id)}
-                  className={`mm26-dish-chip ${selected ? 'is-selected' : ''}`}
-                  aria-pressed={selected}
-                >
-                  <span className="mm26-dish-thumb">
-                    <img src={dish.image} alt="" loading="lazy" />
-                  </span>
-                  <span className="mm26-dish-copy">
-                    <strong>{dish.label}</strong>
-                    <small>
-                      {dish.hindiLabel} · {dish.priceText}
-                    </small>
-                  </span>
-                  <span className="mm26-dish-check" aria-hidden="true">
-                    ✓
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
+          {/* Right Panel: Sticky Draft & Direct Google Action */}
+          <aside className="checkout-panel mm-review-draft-panel" aria-label="Generated review draft">
+            <div className="mm-review-featured">
+              <img
+                src={studioImageFor(featuredDish.id)}
+                alt={featuredDish.label}
+                className="mm-review-featured-img"
+              />
+              <div>
+                <p className="mm-eyebrow">SELECTED PLATE</p>
+                <h2>{featuredDish.label}</h2>
+                <span>
+                  {featuredDish.priceText} · 100% Pure Veg
+                </span>
+              </div>
+            </div>
 
-          {/* Step 2: Highlights */}
-          <div className="mm26-step-head">
-            <span className="mm26-step-title">
-              <i className="mm26-step-num">2</i>
-              Kya pasand aaya?
-            </span>
-            <span className="mm26-step-hint">Tap highlights</span>
-          </div>
-
-          <div className="mm26-pill-wrap" role="group" aria-label="Select highlights">
-            {HIGHLIGHT_OPTIONS.map((tag) => {
-              const selected = selectedHighlights.includes(tag.id);
-              return (
-                <motion.button
-                  key={tag.id}
-                  type="button"
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => toggleHighlight(tag.id)}
-                  className={`mm26-tag-pill ${selected ? 'is-selected' : ''}`}
-                  aria-pressed={selected}
-                >
-                  {language === 'hindi' ? tag.hindi : tag.label}
-                </motion.button>
-              );
-            })}
-          </div>
-
-          {/* Step 3: Language */}
-          <div className="mm26-lang-row" role="group" aria-label="Choose review language">
-            {(
-              [
-                ['hinglish', 'Hinglish'],
-                ['english', 'English'],
-                ['hindi', 'हिंदी'],
-              ] as const
-            ).map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => switchLanguage(code)}
-                className={`mm26-lang-btn ${language === code ? 'is-active' : ''}`}
-                aria-pressed={language === code}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Live Review Draft */}
-          <div className="mm26-draft-box">
-            <div className="mm26-draft-top">
-              <span className="mm26-stars" aria-label="5 stars">
+            <div className="mm-review-draft-bar">
+              <span className="mm-review-stars" aria-label="5 stars">
                 ★★★★★
               </span>
               <button
                 type="button"
-                className="mm26-refresh-btn"
+                className="mm-review-regen"
                 onClick={() => fetchFreshReview(selectedDishes, selectedHighlights, language)}
                 disabled={loading}
               >
-                {loading ? 'Writing…' : '↻ Naya Likho'}
+                {loading ? 'Drafting…' : 'New draft ↻'}
               </button>
             </div>
 
             {loading ? (
-              <div className="mm26-shimmer" aria-live="polite" aria-label="Generating fresh review">
+              <div className="mm-review-skeleton" role="status" aria-label="Writing fresh draft">
                 <span />
                 <span />
                 <span />
               </div>
             ) : (
-              <textarea
-                aria-label="Your review text (editable)"
-                className="mm26-textarea"
-                value={reviewText}
-                onChange={(e) => {
-                  setReviewText(e.target.value);
-                  setCopied(false);
-                }}
-                maxLength={500}
-                rows={3}
-              />
+              <label className="mm-review-label">
+                Editable feedback draft {latencyLabel ? `· ${latencyLabel}` : ''}
+                <textarea
+                  value={reviewText}
+                  onChange={(e) => {
+                    setReviewText(e.target.value);
+                    setCopied(false);
+                  }}
+                  rows={4}
+                  maxLength={500}
+                />
+              </label>
             )}
 
-            <div className="mm26-draft-meta">
-              <span>Fresh draft · Unique har baar</span>
-              <span>{latencyLabel ? `Ready in ${latencyLabel}` : 'Tap to edit'}</span>
-            </div>
-          </div>
+            <button
+              type="button"
+              className="mm-btn"
+              onClick={handleCopyAndOpen}
+              disabled={loading || !reviewText.trim()}
+            >
+              <span>{copied ? 'Copied — open Google again' : 'Copy & open Google Review'}</span>
+              <span>↗</span>
+            </button>
 
-          {/* Big Primary Action CTA */}
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.985 }}
-            onClick={handleCopyAndOpen}
-            disabled={loading || !reviewText.trim()}
-            className={`mm26-cta ${copied ? 'is-copied' : ''}`}
-          >
-            {copied ? '✓ Copied! Google Reviews Kholein' : 'Copy & Open Google Review ↗'}
-          </motion.button>
-
-          <div className="mm26-steps-strip" aria-hidden="true">
-            <div className="mm26-mini-step">
-              <b>1.</b> Auto Copy
-            </div>
-            <div className="mm26-mini-step">
-              <b>2.</b> Google pe Paste
-            </div>
-            <div className="mm26-mini-step">
-              <b>3.</b> Stars & Post
-            </div>
-          </div>
-
-          <AnimatePresence>
             {status && (
-              <motion.div
+              <div
                 role="status"
                 aria-live="polite"
-                className={`mm26-status ${status.isError ? 'is-error' : ''}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
+                className={`checkout-alert mm-review-status ${status.isError ? 'is-error' : ''}`}
               >
                 {status.text}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
 
-          <div className="mm26-sub-links">
-            <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
-              Direct Google Review ↗
-            </a>
-            <a href={issueHref} target="_blank" rel="noopener noreferrer">
-              Issue / Suggestion? WhatsApp
-            </a>
-          </div>
-        </motion.main>
+            <div className="mm-review-guide">
+              <div className="checkout-row">
+                <span>01 · Clipboard</span>
+                <strong>Auto-copied on click</strong>
+              </div>
+              <div className="checkout-row">
+                <span>02 · Google Maps</span>
+                <strong>Paste &amp; select stars</strong>
+              </div>
+              <div className="checkout-row">
+                <span>03 · Optional</span>
+                <strong>Edit words anytime</strong>
+              </div>
+            </div>
 
-        {/* Authentic Trust Strip with Real Chef Photo */}
-        <motion.section
-          className="mm26-trust-strip"
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.45 }}
-        >
-          <div className="mm26-trust-avatar">
-            <img src="/images/real-photo/chef-original.webp" alt="Momo Magic team chef" loading="lazy" />
-          </div>
-          <div>
-            <strong>Thank You for Visiting Us!</strong>
-            <p>
-              Fresh batches daily · 2 PM – 10 PM · Near India Post, Naya Bazar, Sherghati.
-              Aapka feedback humari team ka morale badhata hai.
-            </p>
-          </div>
-        </motion.section>
+            <div className="mm-review-secondary-links">
+              <a
+                className="mm-text-link"
+                href={GOOGLE_REVIEW_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open Google Review directly ↗
+              </a>
+              <a
+                className="mm-text-link"
+                href={issueHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Suggestion? WhatsApp us →
+              </a>
+            </div>
+          </aside>
+        </div>
 
-        {/* 2026 Six-Dish Banner Showcase */}
-        <motion.div
-          className="mm26-banner-preview"
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.45 }}
-        >
-          <img
-            src="/images/branding-2026/banner-front.webp"
-            alt="Momo Magic 6 core dishes: Veg Steam, Veg Fry, Paneer Steam, Paneer Fry, Kurkure Veg, Kurkure Paneer"
-            loading="lazy"
-          />
-        </motion.div>
-
-        {/* Website Discovery Bento */}
-        <section aria-label="Explore Momo Magic website">
-          <div className="mm26-explore-head">
-            <h2>Explore Momo Magic</h2>
-            <span>Visit full site →</span>
+        {/* Native Site Exploration Section */}
+        <section className="mm-section mm-review-explore">
+          <div className="mm-section-head">
+            <div>
+              <p className="mm-eyebrow">WHILE YOU ARE HERE</p>
+              <h2>
+                Explore <em>Momo Magic.</em>
+              </h2>
+            </div>
+            <Link href="/" className="mm-text-link">
+              Back to home ↗
+            </Link>
           </div>
 
-          <div className="mm26-explore-grid">
-            <Link href="/menu" className="mm26-nav-tile is-primary">
-              <span className="mm26-tile-icon" aria-hidden="true">
-                🥟
-              </span>
-              <strong>Full Menu</strong>
-              <small>6 Fresh Dishes · ₹25 se start</small>
+          <div className="mm-three mm-review-links-grid">
+            <Link href="/menu" className="mm-food-card mm-review-link-card">
+              <div className="mm-card-copy">
+                <p className="mm-eyebrow">01 / MENU</p>
+                <h3>Six fresh favourites.</h3>
+                <p>Veg and paneer — steamed, golden-fried, or crunchy Kurkure from ₹25.</p>
+                <div>
+                  <strong>View menu</strong>
+                  <span className="mm-round-arrow">↗</span>
+                </div>
+              </div>
             </Link>
 
-            <Link href="/order/menu" className="mm26-nav-tile">
-              <span className="mm26-tile-icon" aria-hidden="true">
-                🛍️
-              </span>
-              <strong>Order Now</strong>
-              <small>Pick your plate & combo</small>
+            <Link href="/combo-deals" className="mm-food-card mm-review-link-card">
+              <div className="mm-card-copy">
+                <p className="mm-eyebrow">02 / COMBOS</p>
+                <h3>Simple value deals.</h3>
+                <p>Single Combo (6 pcs) at ₹49/- Only and Family Combo (12 pcs) at ₹99/- Only.</p>
+                <div>
+                  <strong>See combos</strong>
+                  <span className="mm-round-arrow">↗</span>
+                </div>
+              </div>
             </Link>
 
-            <Link href="/combo-deals" className="mm26-nav-tile">
-              <span className="mm26-tile-icon" aria-hidden="true">
-                🎉
-              </span>
-              <strong>Combo Deals</strong>
-              <small>Single ₹49 • Family ₹99</small>
-            </Link>
-
-            <Link href="/" className="mm26-nav-tile">
-              <span className="mm26-tile-icon" aria-hidden="true">
-                🏠
-              </span>
-              <strong>Home Page</strong>
-              <small>Story, Gallery & Location</small>
+            <Link href="/order/menu" className="mm-food-card mm-review-link-card">
+              <div className="mm-card-copy">
+                <p className="mm-eyebrow">03 / ORDER</p>
+                <h3>Pick your next plate.</h3>
+                <p>Browse half and full plates straight from our Naya Bazar stall menu.</p>
+                <div>
+                  <strong>Order now</strong>
+                  <span className="mm-round-arrow">↗</span>
+                </div>
+              </div>
             </Link>
           </div>
         </section>
-
-        {/* Footer */}
-        <footer className="mm26-footer">
-          <div>
-            <strong>100% Pure Veg</strong> · FSSAI Lic. <code>20424201001152</code>
-          </div>
-          <div>
-            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">
-              @momo_magic01
-            </a>{' '}
-            ·{' '}
-            <a href={`tel:+${BUSINESS.whatsapp}`}>+91 99559 55191</a> ·{' '}
-            <a href={BUSINESS.maps} target="_blank" rel="noopener noreferrer">
-              Maps ↗
-            </a>
-          </div>
-          <div>Naya Bazar, Near Post Office, Sherghati, Bihar 824211</div>
-        </footer>
       </div>
+
+      <section className="mm-visit">
+        <div className="mm-wrap">
+          <div>
+            <p className="mm-eyebrow">YOUR EVENING, SORTED</p>
+            <h2>Meet you at Momo Magic.</h2>
+            <p>Naya Bazar · Near Post Office · Sherghati · 2 PM – 10 PM</p>
+          </div>
+          <Link href="/" className="mm-btn">
+            Back to home <span>↗</span>
+          </Link>
+        </div>
+      </section>
     </>
   );
 }
