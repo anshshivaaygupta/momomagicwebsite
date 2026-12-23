@@ -19,7 +19,7 @@ export default function Combos() {
         <img
           src="/images/branding-2026/dish-combo-platter.webp"
           alt="Momo Magic combo platter with steamed, fried and crunchy Kurkure momos"
-          style={{ objectFit: 'contain', background: 'rgba(255,255,255,0.03)', padding: '24px' }}
+          style={{ objectFit: 'contain', background: '#FFFDF9', padding: '24px' }}
         />
       </figure>
       <div className="mm-two mm-packages">
