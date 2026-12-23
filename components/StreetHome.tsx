@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { BUSINESS } from '@/lib/business';
 import dynamic from 'next/dynamic';
+import DishCardImage from './DishCardImage';
 
 const MomoWorld = dynamic(() => import('./MomoWorld'), { ssr: false });
 
@@ -123,17 +124,11 @@ export default function StreetHome() {
           ].map((x, i) => (
             <Tilt key={x.id}>
               <Link href={'/menu?category=' + x.id} className="mm-food-card">
-                <div className="mm-card-image">
-                  <img
-                    src={'/images/dishes/' + x.img + '.webp'}
-                    alt={x.id + ' momos'}
-                    loading="lazy"
-                    style={{ background: '#fff' }}
-                  />
-                  <span>
-                    0{i + 1} / {x.id.toUpperCase()}
-                  </span>
-                </div>
+                <DishCardImage
+                  slug={x.img}
+                  alt={x.id + ' momos'}
+                  badgeText={`0${i + 1} / ${x.id.toUpperCase()}`}
+                />
                 <div className="mm-card-copy">
                   <h3>{x.n}</h3>
                   <p>{x.d}</p>

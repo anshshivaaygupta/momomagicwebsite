@@ -15,13 +15,18 @@ export default function Combos() {
         Two simple value combos packed with our fresh steamed, fried, and Kurkure momos — made
         fresh daily at Naya Bazar, Sherghati.
       </p>
-      <figure className="cinematic-cart">
+
+      <figure className="mm-combo-banner-frame">
         <img
-          src="/images/branding-2026/dish-combo-platter.webp"
-          alt="Momo Magic combo platter with steamed, fried and crunchy Kurkure momos"
-          style={{ objectFit: 'contain', background: '#FFFDF9', padding: '24px' }}
+          src="/images/branding-2026/combo-deals-poster.webp"
+          alt="Momo Magic Combo Deals — Single Combo ₹49/- (6 pcs) & Family Combo ₹99/- (12 pcs)"
         />
+        <figcaption>
+          <span>MOMO COMBO DEALS</span>
+          <strong>Single ₹49/- Only · Family ₹99/- Only</strong>
+        </figcaption>
       </figure>
+
       <div className="mm-two mm-packages">
         {combos
           .filter((c) => c.isActive)
