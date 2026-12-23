@@ -170,7 +170,7 @@ export default function ReviewExperience() {
       : `/images/dishes/${id}.webp`;
 
   return (
-    <>
+    <div className="mm-review-2026">
       <div className="mm-wrap mm-page">
         <div className="mm-section-head">
           <div>
@@ -283,7 +283,7 @@ export default function ReviewExperience() {
 
           {/* Right Panel: Sticky Draft & Direct Google Action */}
           <aside className="checkout-panel mm-review-draft-panel" aria-label="Generated review draft">
-            <div className="mm-review-featured">
+            <div key={featuredDish.id} className="mm-review-featured mm-review-pop">
               <img
                 src={studioImageFor(featuredDish.id)}
                 alt={featuredDish.label}
@@ -455,6 +455,6 @@ export default function ReviewExperience() {
           </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }
