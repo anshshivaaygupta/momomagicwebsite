@@ -218,3 +218,17 @@ CREATE TABLE IF NOT EXISTS checkout_sessions (
 );
 -- A bank reference cannot pay two orders, including concurrent webhook deliveries.
 CREATE UNIQUE INDEX IF NOT EXISTS checkout_payment_reference_unique ON checkout_sessions(payment_id) WHERE payment_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS generated_reviews (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ text_hash TEXT UNIQUE NOT NULL,
+ review_text TEXT NOT NULL,
+ language TEXT NOT NULL DEFAULT 'hinglish',
+ dishes TEXT,
+ highlights TEXT,
+ provider TEXT,
+ model TEXT,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_generated_reviews_created ON generated_reviews(created_at DESC);
+

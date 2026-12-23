@@ -2,8 +2,7 @@
   "categories": [
     "steamed",
     "fried",
-    "kurkure",
-    "combo"
+    "kurkure"
   ],
   "items": [
     {
@@ -11,13 +10,10 @@
       "name": "Veg Steamed Momos",
       "category": "steamed",
       "type": "veg",
-      "price": {
-        "half": 25,
-        "full": 50
-      },
+      "price": { "half": 25, "full": 50 },
       "halfPrice": 25,
       "description": "Soft and juicy steamed momos filled with fresh vegetables",
-      "image": "/images/premium/steamed-veg.webp",
+      "image": "/images/dishes/veg-steam.webp",
       "popular": true,
       "spiceLevel": "mild",
       "isAvailable": true,
@@ -29,48 +25,10 @@
       "name": "Paneer Steamed Momos",
       "category": "steamed",
       "type": "paneer",
-      "price": {
-        "half": 35,
-        "full": 70
-      },
+      "price": { "half": 35, "full": 70 },
       "halfPrice": 35,
       "description": "Steamed momos with creamy paneer filling",
-      "image": "/images/premium/steamed-paneer.webp",
-      "popular": true,
-      "spiceLevel": "mild",
-      "isAvailable": true,
-      "isPopular": true,
-      "isNew": false
-    },
-    {
-      "id": "steamed-soya",
-      "name": "Soya Steamed Momos",
-      "category": "steamed",
-      "type": "soya",
-      "price": {
-        "half": 30,
-        "full": 60
-      },
-      "halfPrice": 30,
-      "description": "Protein-rich soya steamed momos",
-      "image": "/images/premium/steamed-soya.webp",
-      "spiceLevel": "mild",
-      "isAvailable": true,
-      "isPopular": false,
-      "isNew": false
-    },
-    {
-      "id": "steamed-cheese",
-      "name": "Cheese Corn Steamed Momos",
-      "category": "steamed",
-      "type": "cheese-corn",
-      "price": {
-        "half": 50,
-        "full": 100
-      },
-      "halfPrice": 50,
-      "description": "Steamed momos with cheese and sweet corn",
-      "image": "/images/premium/steamed-cheese.webp",
+      "image": "/images/dishes/paneer-steam.webp",
       "popular": true,
       "spiceLevel": "mild",
       "isAvailable": true,
@@ -82,13 +40,10 @@
       "name": "Veg Fried Momos",
       "category": "fried",
       "type": "veg",
-      "price": {
-        "half": 30,
-        "full": 60
-      },
+      "price": { "half": 30, "full": 60 },
       "halfPrice": 30,
-      "description": "Golden-fried momos with crispy exterior",
-      "image": "/images/premium/fried-veg.webp",
+      "description": "Golden-fried momos with a crisp exterior and fresh veg filling",
+      "image": "/images/dishes/veg-fry.webp",
       "popular": true,
       "spiceLevel": "medium",
       "isAvailable": true,
@@ -100,50 +55,14 @@
       "name": "Paneer Fried Momos",
       "category": "fried",
       "type": "paneer",
-      "price": {
-        "half": 40,
-        "full": 80
-      },
+      "price": { "half": 40, "full": 80 },
       "halfPrice": 40,
-      "description": "Crispy fried momos with paneer filling",
-      "image": "/images/premium/fried-paneer.webp",
+      "description": "Crispy golden-fried momos stuffed with spiced paneer",
+      "image": "/images/dishes/paneer-fry.webp",
+      "popular": true,
       "spiceLevel": "medium",
       "isAvailable": true,
-      "isPopular": false,
-      "isNew": false
-    },
-    {
-      "id": "fried-soya",
-      "name": "Soya Fried Momos",
-      "category": "fried",
-      "type": "soya",
-      "price": {
-        "half": 35,
-        "full": 70
-      },
-      "halfPrice": 35,
-      "description": "Crispy fried soya momos",
-      "image": "/images/premium/fried-soya.webp",
-      "spiceLevel": "medium",
-      "isAvailable": true,
-      "isPopular": false,
-      "isNew": false
-    },
-    {
-      "id": "fried-cheese",
-      "name": "Cheese Corn Fried Momos",
-      "category": "fried",
-      "type": "cheese-corn",
-      "price": {
-        "half": 55,
-        "full": 110
-      },
-      "halfPrice": 55,
-      "description": "Fried momos with cheese and corn",
-      "image": "/images/premium/fried-cheese.webp",
-      "spiceLevel": "medium",
-      "isAvailable": true,
-      "isPopular": false,
+      "isPopular": true,
       "isNew": false
     },
     {
@@ -151,13 +70,10 @@
       "name": "Kurkure Veg Momos",
       "category": "kurkure",
       "type": "veg",
-      "price": {
-        "half": 50,
-        "full": 100
-      },
+      "price": { "half": 50, "full": 100 },
       "halfPrice": 50,
-      "description": "Our signature crispy, crunchy Kurkure momos",
-      "image": "/images/premium/kurkure-veg.webp",
+      "description": "Our signature crispy, crunchy Kurkure veg momos",
+      "image": "/images/dishes/kurkure-veg.webp",
       "popular": true,
       "spicy": true,
       "spiceLevel": "hot",
@@ -170,71 +86,16 @@
       "name": "Kurkure Paneer Momos",
       "category": "kurkure",
       "type": "paneer",
-      "price": {
-        "half": 60,
-        "full": 120
-      },
+      "price": { "half": 60, "full": 120 },
       "halfPrice": 60,
-      "description": "Kurkure coating with creamy paneer filling",
-      "image": "/images/premium/kurkure-paneer.webp",
+      "description": "Crunchy Kurkure coating with creamy paneer filling",
+      "image": "/images/dishes/kurkure-paneer.webp",
       "popular": true,
       "spicy": true,
       "spiceLevel": "hot",
       "isAvailable": true,
       "isPopular": true,
       "isNew": false
-    },
-    {
-      "id": "kurkure-cheese",
-      "name": "Kurkure Cheese Corn Momos",
-      "category": "kurkure",
-      "type": "cheese-corn",
-      "price": {
-        "half": 60,
-        "full": 120
-      },
-      "halfPrice": 60,
-      "description": "Ultimate Kurkure momos with cheese and corn",
-      "image": "/images/premium/kurkure-cheese.webp",
-      "new": true,
-      "spicy": true,
-      "spiceLevel": "extra-magic",
-      "isAvailable": true,
-      "isPopular": false,
-      "isNew": true
-    },
-    {
-      "id": "combo-platter",
-      "name": "Momos Magic Combo Platter",
-      "category": "combo",
-      "type": "mixed",
-      "price": {
-        "half": 150,
-        "full": 250
-      },
-      "halfPrice": 150,
-      "description": "A delightful mix of our best momos - Steamed, Fried, and Kurkure varieties (15 pieces)",
-      "image": "/images/premium/combo-platter.webp",
-      "popular": true,
-      "new": true,
-      "spiceLevel": "medium",
-      "isAvailable": true,
-      "isPopular": true,
-      "isNew": true
-    },
-    {
-      "id": "kurkure-soya",
-      "name": "Kurkure Soya Momos",
-      "category": "kurkure",
-      "type": "soya",
-      "price": {
-        "half": 50,
-        "full": 100
-      },
-      "halfPrice": 50,
-      "description": "Crunchy crumb coating with a savoury soya filling",
-      "image": "/images/premium/kurkure-soya.webp",
-      "isAvailable": true
     }
   ]
 }
